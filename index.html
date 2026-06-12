@@ -236,7 +236,15 @@
     </section>
 
     <section class="card">
-      <div class="summary-grid">
+      <div class=".summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+<div class="summary-box">
+  <div class="summary-label">Kaikki</div>
+  <div class="summary-value" id="lifetimeValue">0</div>
+</div>
         <div class="summary-box">
           <div class="summary-label">Yhteensä</div>
           <div class="summary-value" id="totalValue">0</div>
@@ -301,10 +309,11 @@
 
       if (saved.date !== today) {
         return {
-          date: today,
-          left: 0,
-          right: 0
-        };
+  date: today,
+  left: 0,
+  right: 0,
+  lifetime: saved.lifetime || 0
+};
       }
 
       return saved;
@@ -324,10 +333,16 @@
     }
 
     function change(side, amount) {
-      counters[side] = Math.max(0, counters[side] + amount);
-      saveCounters();
-      render();
-    }
+  const oldValue = counters[side];
+  const newValue = Math.max(0, oldValue + amount);
+  const actualChange = newValue - oldValue;
+
+  counters[side] = newValue;
+  counters.lifetime = Math.max(0, (counters.lifetime || 0) + actualChange);
+
+  saveCounters();
+  render();
+}
 
     function resetAll() {
       if (!confirm("Nollataanko tämän päivän heitot?")) return;
@@ -346,6 +361,7 @@
       document.getElementById("leftValue").innerText = counters.left;
       document.getElementById("rightValue").innerText = counters.right;
       document.getElementById("totalValue").innerText = total;
+document.getElementById("lifetimeValue").innerText = counters.lifetime || 0;
 
       document.getElementById("leftProgress").style.width = `${leftPercent}%`;
       document.getElementById("rightProgress").style.width = `${rightPercent}%`;
