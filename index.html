@@ -45,6 +45,7 @@
     header {
       text-align: center;
       margin-top: 8px;
+      margin-bottom: 4px;
     }
 
     .tag {
@@ -60,6 +61,21 @@
       font-size: 31px;
       text-transform: uppercase;
       line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .date {
+      color: #e9d5ff;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .success {
+      color: #86efac;
+      font-size: 15px;
+      font-weight: 900;
+      min-height: 20px;
     }
 
     .card {
@@ -71,35 +87,29 @@
       text-align: center;
     }
 
-    .date {
-      color: #c4b5fd;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
     .summary-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
     .summary-box {
       background: #111827;
       border-radius: 18px;
-      padding: 14px 8px;
+      padding: 16px;
       border: 1px solid rgba(216, 180, 254, 0.18);
     }
 
     .summary-label {
       color: #c4b5fd;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 6px;
     }
 
     .summary-value {
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 950;
       line-height: 1;
       font-variant-numeric: tabular-nums;
@@ -218,14 +228,6 @@
       margin-top: 10px;
     }
 
-    .success {
-      color: #86efac;
-      font-size: 15px;
-      font-weight: 900;
-      margin-top: 10px;
-      min-height: 20px;
-    }
-
     .note {
       color: #c4b5fd;
       font-size: 13px;
@@ -238,7 +240,7 @@
       }
 
       .summary-value {
-        font-size: 27px;
+        font-size: 32px;
       }
 
       .number {
@@ -257,23 +259,15 @@
     <header>
       <div class="tag">Ellenin harjoitus</div>
       <h1>Tennispalloheitot</h1>
-    </header>
-
-    <section class="card">
       <div class="date" id="currentDate">--.--.----</div>
       <div class="success" id="successText"></div>
-    </section>
+    </header>
 
     <section class="card">
       <div class="summary-grid">
         <div class="summary-box">
           <div class="summary-label">Tänään</div>
           <div class="summary-value" id="totalValue">0</div>
-        </div>
-
-        <div class="summary-box">
-          <div class="summary-label">Tavoite</div>
-          <div class="summary-value">100</div>
         </div>
 
         <div class="summary-box">
