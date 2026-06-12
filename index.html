@@ -79,29 +79,30 @@
 
     .summary-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 12px;
     }
 
     .summary-box {
       background: #111827;
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px 8px;
       border: 1px solid rgba(216, 180, 254, 0.18);
     }
 
     .summary-label {
       color: #c4b5fd;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
       margin-bottom: 6px;
     }
 
     .summary-value {
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 950;
       line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
 
     .counter-card {
@@ -205,6 +206,16 @@
       border: 1px solid #6b21a8;
       font-size: 14px;
       padding: 12px;
+      margin-top: 12px;
+    }
+
+    .btn-reset-all {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
+      font-size: 13px;
+      padding: 10px;
+      margin-top: 10px;
     }
 
     .success {
@@ -219,6 +230,24 @@
       color: #c4b5fd;
       font-size: 13px;
       line-height: 1.4;
+    }
+
+    @media (max-width: 380px) {
+      h1 {
+        font-size: 27px;
+      }
+
+      .summary-value {
+        font-size: 27px;
+      }
+
+      .number {
+        font-size: 56px;
+      }
+
+      button {
+        font-size: 17px;
+      }
     }
   </style>
 </head>
@@ -236,22 +265,20 @@
     </section>
 
     <section class="card">
-      <div class=".summary-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
-}
-<div class="summary-box">
-  <div class="summary-label">Kaikki</div>
-  <div class="summary-value" id="lifetimeValue">0</div>
-</div>
+      <div class="summary-grid">
         <div class="summary-box">
-          <div class="summary-label">Yhteensä</div>
+          <div class="summary-label">Tänään</div>
           <div class="summary-value" id="totalValue">0</div>
         </div>
+
         <div class="summary-box">
           <div class="summary-label">Tavoite</div>
           <div class="summary-value">100</div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-label">Kaikki</div>
+          <div class="summary-value" id="lifetimeValue">0</div>
         </div>
       </div>
     </section>
@@ -289,13 +316,16 @@
     <section class="card">
       <div class="note">
         Tavoite: 50 heittoa vasemmalla ja 50 oikealla. Lisää aina +10, kun yksi sarja on tehty.
+        “Kaikki” näyttää kaikkien päivien yhteismäärän.
       </div>
-      <button class="btn-reset" onclick="resetAll()">Nollaa tämän päivän laskurit</button>
+
+      <button class="btn-reset" onclick="resetToday()">Nollaa tämän päivän laskurit</button>
+      <button class="btn-reset-all" onclick="resetLifetime()">Nollaa myös kokonaismäärä</button>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "ellen_tennispallo_v1";
+    const STORAGE_KEY = "ellen_tennispallo_v2";
 
     let counters = loadCounters();
 
@@ -309,14 +339,19 @@
 
       if (saved.date !== today) {
         return {
-  date: today,
-  left: 0,
-  right: 0,
-  lifetime: saved.lifetime || 0
-};
+          date: today,
+          left: 0,
+          right: 0,
+          lifetime: saved.lifetime || 0
+        };
       }
 
-      return saved;
+      return {
+        date: saved.date || today,
+        left: saved.left || 0,
+        right: saved.right || 0,
+        lifetime: saved.lifetime || 0
+      };
     }
 
     function saveCounters() {
@@ -333,22 +368,34 @@
     }
 
     function change(side, amount) {
-  const oldValue = counters[side];
-  const newValue = Math.max(0, oldValue + amount);
-  const actualChange = newValue - oldValue;
+      const oldValue = counters[side];
+      const newValue = Math.max(0, oldValue + amount);
+      const actualChange = newValue - oldValue;
 
-  counters[side] = newValue;
-  counters.lifetime = Math.max(0, (counters.lifetime || 0) + actualChange);
+      counters[side] = newValue;
+      counters.lifetime = Math.max(0, (counters.lifetime || 0) + actualChange);
 
-  saveCounters();
-  render();
-}
+      saveCounters();
+      render();
+    }
 
-    function resetAll() {
-      if (!confirm("Nollataanko tämän päivän heitot?")) return;
+    function resetToday() {
+      if (!confirm("Nollataanko tämän päivän heitot? Kokonaismäärä säilyy.")) return;
 
       counters.left = 0;
       counters.right = 0;
+
+      saveCounters();
+      render();
+    }
+
+    function resetLifetime() {
+      if (!confirm("Nollataanko myös kaikkien päivien kokonaismäärä?")) return;
+
+      counters.left = 0;
+      counters.right = 0;
+      counters.lifetime = 0;
+
       saveCounters();
       render();
     }
@@ -361,7 +408,7 @@
       document.getElementById("leftValue").innerText = counters.left;
       document.getElementById("rightValue").innerText = counters.right;
       document.getElementById("totalValue").innerText = total;
-document.getElementById("lifetimeValue").innerText = counters.lifetime || 0;
+      document.getElementById("lifetimeValue").innerText = counters.lifetime || 0;
 
       document.getElementById("leftProgress").style.width = `${leftPercent}%`;
       document.getElementById("rightProgress").style.width = `${rightPercent}%`;
